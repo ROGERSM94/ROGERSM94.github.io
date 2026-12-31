@@ -2,15 +2,17 @@
 layout: default
 ---
 {%- assign posts = site.categories[page.section] -%}
-<div class="section">
-  <h1 class="page-heading">{{ page.title | escape }}</h1>
-  <p class="lead">{{ page.description | escape }}</p>
+<header class="page-header">
+  <h1>{{ page.title | escape }}</h1>
+  <p>{{ page.description | escape }}</p>
+</header>
 
-  {{ content }}
+{{ content }}
 
+<div class="panel">
   {%- if posts.size > 0 %}
   {% include post-list.html posts=posts %}
   {%- else %}
-  <p class="empty">Nothing here yet.</p>
+  <p class="empty">No {{ page.title | downcase | escape }} posts yet. <a href="{{ '/' | relative_url }}">See recent posts</a></p>
   {%- endif %}
 </div>

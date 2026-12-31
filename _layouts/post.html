@@ -2,21 +2,56 @@
 layout: default
 ---
 {%- assign section = site.pages | where: "section", page.categories.first | first -%}
-<article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-  <header class="post-header">
-    <h1 class="post-title p-name" itemprop="name headline">{{ page.title | escape }}</h1>
-    <p class="post-meta">
-      {%- if section %}<a href="{{ section.url | relative_url }}">{{ section.title | escape }}</a> &middot; {% endif -%}
-      <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
-        {{- page.date | date: "%b %-d, %Y" -}}
-      </time>
-      {%- for tag in page.tags %} <span class="tag">{{ tag | escape }}</span>{% endfor %}
-    </p>
+<article class="h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header class="panel post-header">
+    <div class="post-heading">
+      <h1 class="p-name" itemprop="name headline">{{ page.title | escape }}</h1>
+      <div class="post-meta">
+        <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
+          {{- page.date | date: "%b %-d, %Y" -}}
+        </time>
+        {%- if section %}
+        <a href="{{ section.url | relative_url }}">{{ section.title | escape }}</a>
+        {%- endif %}
+        {%- for tag in page.tags %}
+        <span class="tag">{{ tag | escape }}</span>
+        {%- endfor %}
+      </div>
+    </div>
     {% include post-facts.html %}
   </header>
 
-  <div class="post-content e-content" itemprop="articleBody">
-    {{ content }}
+  <div class="e-content" itemprop="articleBody">
+  {%- comment -%}
+    A post with an "Ingredients" heading is laid out as a recipe: each "##"
+    heading gets its own panel, and the ingredients sit beside the rest.
+    Any other post is one continuous panel.
+  {%- endcomment -%}
+  {%- if content contains '<h2 id="ingredients"' -%}
+    {%- assign parts = content | split: '<h2 id="' -%}
+    {%- assign intro = parts.first | strip -%}
+    {%- if intro != "" %}
+    <div class="panel prose">{{ intro }}</div>
+    {%- endif %}
+    <div class="recipe-columns">
+      {%- for part in parts offset: 1 -%}
+        {%- assign id = part | split: '"' | first -%}
+        {%- if id == "ingredients" %}
+      <section class="panel prose ingredients"><h2 id="{{ part }}</section>
+        {%- endif -%}
+      {%- endfor %}
+      <div>
+      {%- for part in parts offset: 1 -%}
+        {%- assign id = part | split: '"' | first -%}
+        {%- unless id == "ingredients" %}
+        <section class="panel prose{% if id == 'instructions' %} instructions{% endif %}"><h2 id="{{ part }}</section>
+        {%- endunless -%}
+      {%- endfor %}
+      </div>
+    </div>
+  {%- else %}
+    <div class="panel prose">{{ content }}</div>
+  {%- endif %}
   </div>
 
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>

@@ -1,84 +1,289 @@
 ---
 # Front matter is required for Jekyll to process this file.
 ---
-$brand-color: #b0452a;
+// The site's whole stylesheet; it does not build on minima's.
+// Everything sits in a bordered .panel on a tinted page. Panels are separated
+// by --gap, and items inside a panel by a --line rule.
+// Note: GitHub Pages uses an old Sass that can't handle CSS min() and max().
 
-@import "minima";
-
-.lead {
-  color: $grey-color-dark;
-  font-size: 1.15em;
+:root {
+  color-scheme: light dark;
+  --page: #eceeea;
+  --panel: #fff;
+  --ink: #1d2320;
+  --muted: #59625c;
+  --line: #d0d5ce;
+  --accent: #1c6146;
+  --gap: 24px;
+  --pad: 32px;
 }
 
-.section-cards {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  margin: $spacing-unit 0 ($spacing-unit * 1.5);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111412;
+    --panel: #1d211f;
+    --ink: #e8ebe8;
+    --muted: #a5aea8;
+    --line: #3a413c;
+    --accent: #86cfab;
+  }
 }
 
-.section-card {
-  border: 1px solid $grey-color-light;
+@media (max-width: 760px) {
+  :root { --gap: 16px; --pad: 20px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  font: 17px/1.6 "Schibsted Grotesk", system-ui, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.4rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
+p, ul, ol, dl, dd { margin: 0; }
+img { height: auto; max-width: 100%; }
+
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.wrapper {
+  margin: 0 auto;
+  max-width: 1088px;
+  padding-left: 24px;
+  padding-right: 24px;
+  width: 100%;
+}
+
+main { flex: 1; padding-bottom: 64px; padding-top: 40px; }
+
+.skip-link {
+  background: var(--panel);
+  left: 8px;
+  padding: 8px 16px;
+  position: absolute;
+  top: -60px;
+  z-index: 1;
+  &:focus { top: 8px; }
+}
+
+// Header and footer
+
+.site-header, .site-footer {
+  background: var(--panel);
+
+  .wrapper { align-items: center; display: flex; flex-wrap: wrap; gap: 0 32px; justify-content: space-between; }
+  a { color: var(--ink); text-decoration: none; }
+}
+
+.site-header { border-bottom: 1px solid var(--line); }
+.site-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.015em; padding: 16px 0; }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+
+  a { border-bottom: 3px solid transparent; border-top: 3px solid transparent; padding: 14px 0; }
+  a:hover { border-bottom-color: var(--line); }
+  a[aria-current], .current { border-bottom-color: var(--accent); font-weight: 600; }
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 1rem;
+  padding: 18px 0;
+
+  ul { display: flex; gap: 26px; list-style: none; padding: 0; }
+  a { display: block; padding: 6px 0; }
+  a:hover { text-decoration: underline; }
+}
+
+// Panels
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  border-top: 4px solid $brand-color;
-  color: $text-color;
-  padding: 16px;
-
-  h2 {
-    color: $brand-color;
-    font-size: 1.3em;
-    margin-bottom: 4px;
-  }
-
-  p {
-    margin: 0;
-  }
-
-  &:visited {
-    color: $text-color;
-  }
-
-  &:hover {
-    border-color: $brand-color;
-    color: $text-color;
-    text-decoration: none;
-  }
+  margin-bottom: var(--gap);
 }
 
-.post-excerpt {
-  margin-top: 4px;
-}
+.panel-title { border-bottom: 1px solid var(--line); font-size: 1.15rem; padding: 18px var(--pad); }
+.empty { color: var(--muted); padding: 24px var(--pad); }
 
-.empty {
-  color: $grey-color-dark;
-  font-style: italic;
+.page-header {
+  margin-bottom: 28px;
+  p { color: var(--muted); font-size: 1.15rem; margin-top: 6px; }
 }
 
 .tag {
-  background: $grey-color-light;
-  border-radius: 3px;
-  color: $text-color;
-  font-size: 0.9em;
-  margin-left: 4px;
-  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.4;
+  padding: 2px 8px;
 }
 
+// Home page
+
+.intro { font-size: 2rem; margin: 12px 0 40px; max-width: 24em; }
+
+.home-columns {
+  align-items: start;
+  display: grid;
+  gap: 0 var(--gap);
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.section-list {
+  list-style: none;
+  padding: 0;
+
+  li + li { border-top: 1px solid var(--line); }
+
+  a {
+    color: var(--ink);
+    display: grid;
+    gap: 2px 16px;
+    grid-template-columns: 1fr auto;
+    padding: 18px 24px;
+    text-decoration: none;
+  }
+
+  a:hover strong { color: var(--accent); text-decoration: underline; }
+  .count, .about { color: var(--muted); font-size: 1rem; line-height: 1.45; }
+  .about { grid-column: 1 / -1; }
+}
+
+nav .panel-title { padding-left: 24px; padding-right: 24px; }
+
+.post-list {
+  list-style: none;
+  padding: 0;
+
+  li { display: grid; gap: 8px 28px; grid-template-columns: 112px minmax(0, 1fr); padding: 28px var(--pad); }
+  li + li { border-top: 1px solid var(--line); }
+  h3 { font-size: 1.35rem; margin-bottom: 8px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .post-meta { align-items: flex-start; flex-direction: column; padding-top: 3px; }
+}
+
+.post-meta { color: var(--muted); display: flex; flex-wrap: wrap; font-size: 1rem; gap: 8px 16px; }
+
+// Posts
+
+.post-heading { padding: var(--pad); }
+.post-heading .post-meta { align-items: center; margin-top: 14px; }
+
 .post-facts {
-  border: 1px solid $grey-color-light;
-  border-radius: 6px;
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
-  margin: 16px 0 0;
-  padding: 12px 16px;
+  overflow: hidden;
 
-  dt {
-    color: $grey-color-dark;
-    font-size: 0.85em;
-  }
+  // The 1px overlap hides the rule on the last cell of each row.
+  div { border-right: 1px solid var(--line); flex: 1 0 auto; margin-right: -1px; padding: 16px var(--pad); }
+  dt { color: var(--muted); font-size: 1rem; }
+  dd { font-size: 1.2rem; font-weight: 700; }
+}
 
-  dd {
-    font-weight: bold;
-    margin: 0;
-  }
+.recipe-columns {
+  align-items: start;
+  display: grid;
+  gap: 0 var(--gap);
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+// Text written in Markdown
+
+.prose {
+  padding: var(--pad);
+
+  > * { margin: 0 0 1.1em; max-width: 70ch; }
+  > :last-child { margin-bottom: 0; }
+
+  h2 { font-size: 1.6rem; margin-top: 1.7em; }
+  h3 { margin-top: 1.5em; }
+  > :first-child { margin-top: 0; }
+
+  ul, ol { padding-left: 1.4em; }
+  li + li { margin-top: .4em; }
+  li::marker { color: var(--muted); }
+
+  blockquote { border-left: 3px solid var(--line); color: var(--muted); padding-left: 18px; }
+  hr { border: 0; border-top: 1px solid var(--line); max-width: none; }
+
+  code, pre { background: var(--page); border-radius: 4px; font-size: .92em; }
+  code { padding: 2px 5px; }
+  .highlighter-rouge, .highlight { max-width: none; }
+  pre { border: 1px solid var(--line); line-height: 1.55; margin: 0; overflow-x: auto; padding: 16px 18px; }
+  pre code { background: none; font-size: 1em; padding: 0; }
+
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 20px 8px 0; text-align: left; }
+}
+
+.ingredients, .instructions {
+  --side: var(--pad);
+  padding: 0;
+
+  > * { margin: 0; max-width: none; padding: 18px var(--side); }
+  > h2 { border-bottom: 1px solid var(--line); font-size: 1.3rem; margin: 0; }
+  > h3 { margin: 0; padding-bottom: 0; }
+  > ul, > ol { list-style: none; padding: 6px var(--side); }
+  li { padding: 13px 0; }
+  li + li { border-top: 1px solid var(--line); margin: 0; }
+}
+
+.ingredients {
+  --side: 24px;
+  line-height: 1.45;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  position: sticky;
+  top: 16px;
+}
+
+.instructions > ol {
+  counter-reset: step;
+
+  > li { counter-increment: step; padding: 16px 0 16px 44px; position: relative; }
+  > li::before { color: var(--accent); content: counter(step); font-weight: 700; left: 0; position: absolute; }
+}
+
+@media (max-width: 860px) {
+  .home-columns, .recipe-columns { grid-template-columns: minmax(0, 1fr); }
+  .ingredients { max-height: none; position: static; }
+}
+
+@media (max-width: 760px) {
+  .wrapper { padding-left: 16px; padding-right: 16px; }
+  main { padding-bottom: 32px; padding-top: 24px; }
+  h1 { font-size: 1.9rem; }
+  .intro { font-size: 1.55rem; margin: 8px 0 28px; }
+  .ingredients { --side: var(--pad); }
+  .site-title { padding: 12px 0 2px; }
+  .site-nav { gap: 0 20px; a { padding: 7px 0; } }
+  .panel-title, nav .panel-title, .section-list a { padding-left: var(--pad); padding-right: var(--pad); }
+  .post-list li { grid-template-columns: minmax(0, 1fr); padding: 20px var(--pad); }
+  .post-list .post-meta { align-items: center; flex-direction: row; }
+}
+
+@media print {
+  .site-header, .site-footer { display: none; }
+  body { background: none; }
+  .ingredients { max-height: none; position: static; }
 }

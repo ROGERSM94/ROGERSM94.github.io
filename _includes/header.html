@@ -1,0 +1,14 @@
+<header class="site-header">
+  <div class="wrapper">
+    <a class="site-title" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
+    <nav class="site-nav" aria-label="Main">
+      {%- for path in site.header_pages -%}
+        {%- assign p = site.pages | where: "path", path | first -%}
+        {%- if p.title %}
+      <a href="{{ p.url | relative_url }}"
+        {%- if p.url == page.url %} aria-current="page"{% elsif p.section and p.section == page.categories.first %} class="current"{% endif %}>{{ p.title | escape }}</a>
+        {%- endif -%}
+      {%- endfor %}
+    </nav>
+  </div>
+</header>

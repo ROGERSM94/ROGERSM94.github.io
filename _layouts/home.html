@@ -1,28 +1,36 @@
 ---
 layout: default
 ---
-<div class="home">
-  <h1 class="page-heading">{{ site.title | escape }}</h1>
-  <p class="lead">{{ site.description | escape }}</p>
+<h1 class="intro">{{ site.description | escape }}</h1>
 
-  {{ content }}
+{{ content }}
 
-  <div class="section-cards">
-    {%- for path in site.header_pages -%}
-      {%- assign p = site.pages | where: "path", path | first -%}
-      {%- if p.section %}
-      <a class="section-card" href="{{ p.url | relative_url }}">
-        <h2>{{ p.title | escape }}</h2>
-        <p>{{ p.description | escape }}</p>
-      </a>
-      {%- endif -%}
-    {%- endfor %}
-  </div>
+<div class="home-columns">
+  <section class="panel">
+    <h2 class="panel-title">Recent posts</h2>
+    {%- if site.posts.size > 0 %}
+    {% include post-list.html posts=site.posts limit=10 show_section=true %}
+    {%- else %}
+    <p class="empty">No posts yet.</p>
+    {%- endif %}
+  </section>
 
-  {%- if site.posts.size > 0 %}
-  <h2 class="post-list-heading">Recent posts</h2>
-  {% include post-list.html posts=site.posts limit=10 show_section=true %}
-  {%- endif %}
-
-  <p class="rss-subscribe">subscribe <a href="{{ '/feed.xml' | relative_url }}">via RSS</a></p>
+  <nav class="panel" aria-labelledby="browse">
+    <h2 class="panel-title" id="browse">Browse by topic</h2>
+    <ul class="section-list">
+      {%- for path in site.header_pages -%}
+        {%- assign p = site.pages | where: "path", path | first -%}
+        {%- if p.section %}
+          {%- assign count = site.categories[p.section].size | default: 0 %}
+      <li>
+        <a href="{{ p.url | relative_url }}">
+          <strong>{{ p.title | escape }}</strong>
+          <span class="count">{{ count }} {% if count == 1 %}post{% else %}posts{% endif %}</span>
+          <span class="about">{{ p.description | escape }}</span>
+        </a>
+      </li>
+        {%- endif -%}
+      {%- endfor %}
+    </ul>
+  </nav>
 </div>

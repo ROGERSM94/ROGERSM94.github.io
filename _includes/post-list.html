@@ -3,12 +3,16 @@
 <ul class="post-list">
   {%- for post in include.posts limit: limit %}
   <li>
-    <span class="post-meta">
-      {{- post.date | date: "%b %-d, %Y" -}}
-      {%- if include.show_section %} &middot; {{ post.categories.first | capitalize | escape }}{% endif -%}
-    </span>
-    <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-    <p class="post-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 40 }}</p>
+    <div class="post-meta">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+      {%- if include.show_section %}
+      <span class="tag">{{ post.categories.first | capitalize | escape }}</span>
+      {%- endif %}
+    </div>
+    <div>
+      <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+      <p>{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 40 }}</p>
+    </div>
   </li>
   {%- endfor %}
 </ul>

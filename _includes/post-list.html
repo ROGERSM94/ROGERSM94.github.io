@@ -1,0 +1,14 @@
+{%- comment -%} Parameters: posts, limit (optional), show_section (optional) {%- endcomment -%}
+{%- assign limit = include.limit | default: 1000 -%}
+<ul class="post-list">
+  {%- for post in include.posts limit: limit %}
+  <li>
+    <span class="post-meta">
+      {{- post.date | date: "%b %-d, %Y" -}}
+      {%- if include.show_section %} &middot; {{ post.categories.first | capitalize | escape }}{% endif -%}
+    </span>
+    <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+    <p class="post-excerpt">{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 40 }}</p>
+  </li>
+  {%- endfor %}
+</ul>

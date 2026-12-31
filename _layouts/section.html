@@ -1,0 +1,16 @@
+---
+layout: default
+---
+{%- assign posts = site.categories[page.section] -%}
+<div class="section">
+  <h1 class="page-heading">{{ page.title | escape }}</h1>
+  <p class="lead">{{ page.description | escape }}</p>
+
+  {{ content }}
+
+  {%- if posts.size > 0 %}
+  {% include post-list.html posts=posts %}
+  {%- else %}
+  <p class="empty">Nothing here yet.</p>
+  {%- endif %}
+</div>

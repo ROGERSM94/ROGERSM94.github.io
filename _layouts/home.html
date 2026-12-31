@@ -1,0 +1,28 @@
+---
+layout: default
+---
+<div class="home">
+  <h1 class="page-heading">{{ site.title | escape }}</h1>
+  <p class="lead">{{ site.description | escape }}</p>
+
+  {{ content }}
+
+  <div class="section-cards">
+    {%- for path in site.header_pages -%}
+      {%- assign p = site.pages | where: "path", path | first -%}
+      {%- if p.section %}
+      <a class="section-card" href="{{ p.url | relative_url }}">
+        <h2>{{ p.title | escape }}</h2>
+        <p>{{ p.description | escape }}</p>
+      </a>
+      {%- endif -%}
+    {%- endfor %}
+  </div>
+
+  {%- if site.posts.size > 0 %}
+  <h2 class="post-list-heading">Recent posts</h2>
+  {% include post-list.html posts=site.posts limit=10 show_section=true %}
+  {%- endif %}
+
+  <p class="rss-subscribe">subscribe <a href="{{ '/feed.xml' | relative_url }}">via RSS</a></p>
+</div>

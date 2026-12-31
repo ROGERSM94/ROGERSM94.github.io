@@ -1,0 +1,15 @@
+{%- comment -%}
+  Summary box for recipe and restaurant posts. Every field is optional front
+  matter; the box is left out when a post sets none of them.
+{%- endcomment -%}
+{%- assign fields = "prep_time,cook_time,servings,location,cuisine,price,rating" | split: "," -%}
+{%- capture facts -%}
+  {%- for field in fields -%}
+    {%- if page[field] -%}
+    <div><dt>{{ field | replace: "_", " " | capitalize }}</dt><dd>{{ page[field] | escape }}</dd></div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if facts != "" %}
+<dl class="post-facts">{{ facts }}</dl>
+{%- endif -%}

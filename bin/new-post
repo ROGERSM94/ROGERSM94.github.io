@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Create a new post from the matching file in _templates/.
+set -euo pipefail
+
+usage() {
+  echo "Usage: bin/new-post <recipes|restaurants|technical> <title>" >&2
+  echo "Example: bin/new-post recipes \"Weeknight chili\"" >&2
+  exit 1
+}
+
+[ $# -ge 2 ] || usage
+
+case "${1,,}" in
+  recipe|recipes)         template=recipe ;;
+  restaurant|restaurants) template=restaurant ;;
+  technical)              template=technical ;;
+  *) echo "Unknown category: $1" >&2; usage ;;
+esac
+shift
+title="$*"
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# "Mom's Chili!" -> "moms-chili"
+slug=$(printf '%s' "${title,,}" | tr '\n' ' ' | sed -E "s/['’]//g; s/[^[:alnum:]]+/-/g; s/^-+//; s/-+$//")
+[ -n "$slug" ] || { echo "Title needs at least one letter or number." >&2; exit 1; }
+
+# Post URLs don't include the date, so don't reuse a title from another day.
+for existing in _posts/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-"$slug".*; do
+  if [ -e "$existing" ]; then
+    echo "A post with that title already exists: $existing" >&2
+    exit 1
+  fi
+done
+
+# Escape the title for a double-quoted YAML string.
+yaml_title=${title//\\/\\\\}
+yaml_title=${yaml_title//\"/\\\"}
+
+file="_posts/$(date +%F)-$slug.markdown"
+mkdir -p _posts
+TITLE="$yaml_title" DATE="$(date '+%F %T %z')" awk '
+  !t && /^title:/ { print "title: \"" ENVIRON["TITLE"] "\""; t = 1; next }
+  !d && /^date:/  { print "date: " ENVIRON["DATE"]; d = 1; next }
+  { print }
+' "_templates/$template.markdown" > "$file"
+
+echo "Created $file"
